@@ -221,3 +221,5 @@
 ]
 ```
 
+***
+По вопросам и предложениям обращщатся в [issuse](https://github.com/ancor-dev/yii2-rest/issues)
