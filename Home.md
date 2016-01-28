@@ -1,3 +1,45 @@
+# Соглашение REST-api в компании onCreate
+
+## Основные положения
++ Любое api всегда имеет версию. Версия задается префиксом `//v*/` в начале url. Пример `https://api.infitting.com/v1/...`
++ Любое API должно использовать протокол https
++ Во всех примерах, а так же *в документации к запросам префикс версии* **не** *указывается*.
++ Любое API должно быть задокументировано. Для документации предпочтительно использовать Postman
+
+## Формирование URL
+В примере используется сущности:
+- Пользователь(user)
+- Статья(article) которая принадлежит пользователю
+- Комментарий(comment) который принадлежит статье
+
+### Основные правила формирования названия сущностей в url
++ url для корневой сущности (например "пользователь") `/users/<id:\d[\d,]*>`
++ url для вложенной(1-й уровень) сущности(например "статья") `/users/<user_id:\d[\d,]*>/articles/<id:\d[\d,]*>`.
+  *Важные моменты:*
+  + у пользователя `id` переименован в `user_id`
+  + у *последней* сущности первичный ключ *всегда* должен быть назван `id`
++ url для дальнейших вложенностей(2-й и глубже) может иметь сформирован двумя способами
+  + `/users/<user_id:\d[\d,]*>/articles/<article_id:\d[\d,]*>/comments/<id:\d[\d,]*>`
+  + `/articles/<article_id:\d[\d,]*>/comments/<id:\d[\d,]*>` *(предпочтительно)* В этом случае первая вложенность опускается, и ссылка становится короче.
++ Если в url больше одного первичных ключей, и последний на 100% точно идентифицирует сущность сам по себе, то все предыдущие можно передавать как 0. (сущностей с pk==0 не *у нас* не бывает). Пример: `PUT /users/2/articles/13` и `PUT /users/0/articles/13` должны всегда работать одинаково, при условии что в сущности "статья" id на 100% идентифицирует сущность.
++ Если сущность состоит из нескольких слов, слова записываются через тире. Пример `super-user`. Без верблюжьей нотации и без подчеркиваний `_`.
++ *Все сущности* должны быть названы во множественном числе. Примеры: `users`, `articles`, `comments`
++ Если часть url обозначает действие, а не название сущности, нужно писать в единственном числи. Пример `POST /articles/0/comments/1/like`, `POST /articles/0/comments/1/spam`. Где `like` и `spam` обозначает 'поставить метку' лайк и спам соответственно.
+
+### HTTP глаголы
+Правило одно: можно использовать любые глаголы стандарта http 1.1, и нельзя придумывать свои.
+Рекомендуемые глаголы: **GET**, HEAD, **POST**, **PUT**, PUTCH, **DELETE**, **OPTIONS**, LINK, UNLINK
+
+### Экшены по умолчанию для любой сущности
+*Экшен* - это действие которое выполняется над сущность.
+
+```
+POST /
+```
+*Примечание* - Пока что(на 28.01.2016) вместо PUTCH используется PUT.
+
+## Соглашение документации в Postman
+
 ## Общая информация:
 
 ### Виды запросов
@@ -79,6 +121,7 @@ get параметр expand. Перечислить через запятую, �
 ```
 200: OK. Everything worked as expected.
 201: A resource was successfully created in response to a POST request. The Location header contains the URL pointing to the newly created resource.
+207: Multistatus
 204: The request was handled successfully and the response contains no body content (like a DELETE request).
 304: The resource was not modified. You can use the cached version.
 400: Bad request. This could be caused by various actions by the user, such as providing invalid JSON data in the request body, providing invalid action parameters, etc.
@@ -86,6 +129,7 @@ get параметр expand. Перечислить через запятую, �
 403: The authenticated user is not allowed to access the specified API endpoint.
 404: The requested resource does not exist.
 405: Method not allowed. Please check the Allow header for the allowed HTTP methods.
+413: Request Entity Too Large
 415: Unsupported media type. The requested content type or version number is invalid.
 422: Data validation failed (in response to a POST request, for example). Please check the response body for detailed error messages.
 429: Too many requests. The request was rejected due to rate limiting.
